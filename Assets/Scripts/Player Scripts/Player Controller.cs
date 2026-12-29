@@ -6,6 +6,7 @@ public class PlayerJointTest : MonoBehaviour
     [Header("References")]
     public Camera cameraReference;
     public HingeJoint2D jointReference;
+    public GameObject connectedBody;
     [Header("Movement Settings")]
     [Tooltip("Target speed for the motor in degrees per second")]
     public float targetSpeed;
@@ -17,6 +18,7 @@ public class PlayerJointTest : MonoBehaviour
     private JointMotor2D motorReference;
 
     private Rigidbody2D rb;
+    private Rigidbody2D connectedBodyRb;
     private float strafeInput;
     private float motorInput;
     
@@ -33,6 +35,11 @@ public class PlayerJointTest : MonoBehaviour
         Debug.Log("Motor Reference: " + motorReference);
         rb = GetComponent<Rigidbody2D>();
         Debug.Log("Rigidbody Reference: " + rb);
+        if (connectedBody != null)
+        {
+            connectedBodyRb = connectedBody.GetComponent<Rigidbody2D>();
+            Debug.Log("Connected Body Rigidbody Reference: " + connectedBodyRb);
+        }
     }
     void Start()
     {
@@ -51,7 +58,9 @@ public class PlayerJointTest : MonoBehaviour
     }
     public void UpdateStrafe(float strafeInput)
     {
-        rb.linearVelocity = new Vector2(strafeSpeed * strafeInput, rb.linearVelocity.y);
+        Vector2 targetVelocity = new Vector2(strafeSpeed * strafeInput, rb.linearVelocity.y);
+        Vector2 velocityChange = targetVelocity - rb.linearVelocity;
+        rb.AddForce(velocityChange, ForceMode2D.Impulse);
     }
     public void OnStrafe(InputAction.CallbackContext context)
     {

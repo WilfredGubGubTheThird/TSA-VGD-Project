@@ -15,6 +15,10 @@ public class PlayerJointTest : MonoBehaviour
     [Header("Extras")]
     [Tooltip("Reference to the motor of the joint")]
     private JointMotor2D motorReference;
+
+    private Rigidbody2D rb;
+    private float strafeInput;
+    private float motorInput;
     
     
     void Awake()
@@ -27,10 +31,17 @@ public class PlayerJointTest : MonoBehaviour
         Debug.Log("Joint Reference: " + jointReference);
         motorReference = jointReference.motor;
         Debug.Log("Motor Reference: " + motorReference);
+        rb = GetComponent<Rigidbody2D>();
+        Debug.Log("Rigidbody Reference: " + rb);
     }
     void Start()
     {
         UpdateMotor(motorReference, targetSpeed, maxMotorTorque);
+    }
+    void FixedUpdate()
+    {
+        UpdateStrafe(strafeInput);
+        UpdateMotor(motorReference, -targetSpeed * motorInput, motorInput != 0? maxMotorTorque : 0);
     }
     public void UpdateMotor(JointMotor2D motorReference, float targetSpeed, float maxMotorTorque)
     {
@@ -38,26 +49,18 @@ public class PlayerJointTest : MonoBehaviour
         motorReference.maxMotorTorque = maxMotorTorque;
         jointReference.motor = motorReference;
     }
-    public void OnMotorLeft(InputAction.CallbackContext context)
+    public void UpdateStrafe(float strafeInput)
     {
-        if (context.performed)
-        {
-            UpdateMotor(motorReference, -targetSpeed, maxMotorTorque);
-        }
-        else if (context.canceled)
-        {
-            UpdateMotor(motorReference, 0, 0);
-        }
+        rb.linearVelocity = new Vector2(strafeSpeed * strafeInput, rb.linearVelocity.y);
     }
-    public void OnMotorRight(InputAction.CallbackContext context)
+    public void OnStrafe(InputAction.CallbackContext context)
     {
-        if (context.performed)
-        {
-            UpdateMotor(motorReference, targetSpeed, maxMotorTorque);
-        }
-        else if (context.canceled)
-        {
-            UpdateMotor(motorReference, 0, 0);
-        }
+
+        strafeInput = context.ReadValue<float>();
+
+    }
+    public void OnMotor(InputAction.CallbackContext context)
+    {
+        motorInput = context.ReadValue<float>();
     }
 }
